@@ -50,6 +50,9 @@ def run_single_query(
     Uses --include-partial-messages to detect triggering early from
     stream events (content_block_start) rather than waiting for the
     full assistant message, which only arrives after tool execution.
+
+    Note: This is the old Claude Code implementation. For OpenCode, use
+    run_opencode_query from utils_opencode.py instead.
     """
     unique_id = uuid.uuid4().hex[:8]
     clean_name = f"{skill_name}-skill-{unique_id}"
@@ -82,9 +85,7 @@ def run_single_query(
         if model:
             cmd.extend(["--model", model])
 
-        # Remove CLAUDECODE env var to allow nesting claude -p inside a
-        # Claude Code session. The guard is for interactive terminal conflicts;
-        # programmatic subprocess usage is safe.
+        # Note: CLAUDECODE env var handling removed for OpenCode compatibility
         env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
 
         process = subprocess.Popen(
@@ -291,7 +292,7 @@ def main():
     parser.add_argument(
         "--model",
         default=None,
-        help="Model to use for claude -p (default: user's configured model)",
+        help="Model to use (default: user's configured model)",
     )
     parser.add_argument(
         "--verbose", action="store_true", help="Print progress to stderr"
